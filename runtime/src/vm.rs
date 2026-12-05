@@ -146,6 +146,36 @@ impl State {
         matches!(self.instruction(), Ok(Instruction::Read(_)))
     }
 
+    pub(crate) fn is_valid(&self) -> bool {
+        let pc = usize::from(self.pc);
+        usize::from(self.sp) <= self.stack.len()
+            && if self.halted {
+                pc != 0 && matches!(self.program.code().get(pc - 1), Some(Instruction::Halt))
+            } else {
+                pc < self.program.code().len()
+            }
+    }
+
+    /// FNV-1a over the canonical, versioned state encoding (see docs/TIME_TRAVEL.md).
+    pub fn hash(&self) -> u64 {
+        let mut hash = 0xcbf29ce484222325_u64;
+        let mut bytes = |data: &[u8]| {
+            for byte in data {
+                hash ^= u64::from(*byte);
+                hash = hash.wrapping_mul(0x100000001b3);
+            }
+        };
+        bytes(&[1, self.program as u8]);
+        bytes(&self.pc.to_le_bytes());
+        bytes(&self.tick.to_le_bytes());
+        bytes(&[u8::from(self.halted), self.sp]);
+        bytes(&self.input_cursor.to_le_bytes());
+        for word in self.registers.iter().chain(&self.stack).chain(&self.memory) {
+            bytes(&word.to_le_bytes());
+        }
+        hash
+    }
+
     /// Return the next state only on success. A fault leaves the caller's state untouched.
     pub fn advance(&self, input: Option<Word>) -> Result<Self, VmError> {
         let instruction = self.instruction()?;
