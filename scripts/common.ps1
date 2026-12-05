@@ -1,16 +1,16 @@
 $ErrorActionPreference = 'Stop'
 $Repo = Split-Path -Parent $PSScriptRoot
-$Tools = Join-Path $Repo '.tools'
+$ToolCache = Join-Path $Repo '.tools'
 $Target = Join-Path $Repo 'target'
 $Dist = Join-Path $Repo 'dist'
 $Image = Join-Path $Dist 'ChronoOS-v0.1.0-x86_64.iso'
-$Limine = Join-Path $Tools 'limine-9.5.0'
+$Limine = Join-Path $ToolCache 'limine-9.5.0'
 $LimineCommit = '0765b5db055680471cea3180e8277dcf701847dc'
 $OnWindows = [Environment]::OSVersion.Platform -eq [PlatformID]::Win32NT
 if ($OnWindows) {
-    $VenvPython = Join-Path $Tools 'python/Scripts/python.exe'
+    $VenvPython = Join-Path $ToolCache 'python/Scripts/python.exe'
 } else {
-    $VenvPython = Join-Path $Tools 'python/bin/python'
+    $VenvPython = Join-Path $ToolCache 'python/bin/python'
 }
 
 function Find-Program([string] $Name) {
@@ -42,7 +42,7 @@ function Find-Qemu {
     $program = Find-Program 'qemu-system-x86_64'
     if ($program) { return $program }
     if ($OnWindows) {
-        $candidates = @((Join-Path $Tools 'qemu/qemu-system-x86_64.exe'))
+        $candidates = @((Join-Path $ToolCache 'qemu/qemu-system-x86_64.exe'))
         if ($env:ProgramFiles) {
             $candidates += Join-Path $env:ProgramFiles 'qemu/qemu-system-x86_64.exe'
         }

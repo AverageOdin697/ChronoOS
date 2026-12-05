@@ -9,7 +9,8 @@ import pycdlib
 
 
 def make_iso(limine: Path, installer: Path, kernel: Path, output: Path) -> None:
-    config = Path(__file__).resolve().parents[1] / "kernel" / "limine.conf"
+    repo = Path(__file__).resolve().parents[1]
+    config = repo / "kernel" / "limine.conf"
     output.parent.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(dir=output.parent) as temp:
         image = Path(temp) / output.name
@@ -17,15 +18,23 @@ def make_iso(limine: Path, installer: Path, kernel: Path, output: Path) -> None:
         iso.new(interchange_level=3, rock_ridge="1.09", vol_ident="CHRONOOS")
         try:
             iso.add_directory("/BOOT", rr_name="boot")
+            iso.add_directory("/EFI", rr_name="EFI")
+            iso.add_directory("/EFI/BOOT", rr_name="BOOT")
             for source, name, rr_name in (
                 (kernel, "/BOOT/CHRONO.;1", "chrono-kernel"),
                 (config, "/BOOT/LIMINE.CNF;1", "limine.conf"),
                 (limine / "limine-bios.sys", "/BOOT/BIOS.SYS;1", "limine-bios.sys"),
                 (limine / "limine-bios-cd.bin", "/BOOT/BIOS.BIN;1", "limine-bios-cd.bin"),
                 (limine / "limine-uefi-cd.bin", "/BOOT/UEFI.BIN;1", "limine-uefi-cd.bin"),
-                (limine / "LICENSE", "/LIMINE.TXT;1", "LICENSE.limine"),
+                (limine / "BOOTX64.EFI", "/EFI/BOOT/BOOTX64.EFI;1", "BOOTX64.EFI"),
+                (repo / "LICENSE", "/LICENSE.TXT;1", "LICENSE"),
+                (repo / "NOTICE.md", "/NOTICE.MD;1", "NOTICE.md"),
             ):
                 iso.add_file(str(source), iso_path=name, rr_name=rr_name)
+            iso.add_directory("/LICENSES", rr_name="licenses")
+            for source in sorted((repo / "licenses").iterdir()):
+                name = source.name.upper().replace("-", "_")
+                iso.add_file(str(source), iso_path=f"/LICENSES/{name};1", rr_name=source.name)
             iso.add_eltorito("/BOOT/BIOS.BIN;1", boot_load_size=4, boot_info_table=True)
             iso.add_eltorito("/BOOT/UEFI.BIN;1", efi=True)
             iso.write(str(image))

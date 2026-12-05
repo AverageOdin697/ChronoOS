@@ -4,7 +4,7 @@ param([switch] $Tools)
 
 $root = [IO.Path]::GetFullPath($Repo).TrimEnd([IO.Path]::DirectorySeparatorChar)
 $names = @('target', 'dist')
-if ($PSBoundParameters['Tools']) { $names += '.tools' }
+if ($Tools) { $names += '.tools' }
 foreach ($name in $names) {
     $path = [IO.Path]::GetFullPath((Join-Path $root $name))
     if ((Split-Path -Parent $path) -ne $root) { throw "Outside the project: $path" }
