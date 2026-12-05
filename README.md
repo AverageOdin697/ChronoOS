@@ -2,7 +2,7 @@
 
 *An operating system where execution can be rewound.*
 
-[Русская версия](README.ru.md) · [Build and test workflow](.github/workflows/build.yml) · [v0.1.0 release notes](docs/RELEASE-v0.1.0.md)
+[Русская версия](README.ru.md) · [![Build and test workflow](https://github.com/AverageOdin697/ChronoOS/actions/workflows/build.yml/badge.svg?branch=main)](https://github.com/AverageOdin697/ChronoOS/actions/workflows/build.yml) · [v0.1.0 release notes](docs/RELEASE-v0.1.0.md)
 
 ChronoOS is an experimental, independently bootable x86-64 operating system.
 Its Rust kernel runs a deterministic bytecode interpreter. The kernel can

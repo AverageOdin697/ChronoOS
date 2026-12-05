@@ -2,7 +2,7 @@
 
 *Операционная система, в которой выполнение можно отмотать назад.*
 
-[English version](README.md) · [Сборка и тестирование в GitHub Actions](.github/workflows/build.yml) · [Примечания к выпуску v0.1.0](docs/RELEASE-v0.1.0.md)
+[English version](README.md) · [![Сборка и тестирование в GitHub Actions](https://github.com/AverageOdin697/ChronoOS/actions/workflows/build.yml/badge.svg?branch=main)](https://github.com/AverageOdin697/ChronoOS/actions/workflows/build.yml) · [Примечания к выпуску v0.1.0](docs/RELEASE-v0.1.0.md)
 
 ChronoOS — экспериментальная самостоятельно загружаемая операционная система
 для x86-64. Её ядро на Rust содержит детерминированный интерпретатор байткода.
