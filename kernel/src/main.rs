@@ -30,6 +30,14 @@ extern "C" fn kmain() -> ! {
         "ChronoOS {} x86_64 boot OK\n",
         env!("CARGO_PKG_VERSION")
     ));
+    let mut state = chrono_runtime::State::new(chrono_runtime::Program::Counter);
+    for _ in 0..7 {
+        state = state.advance(None).expect("counter demo instruction");
+    }
+    serial::print(format_args!(
+        "counter demo tick={} r0={} memory[0]={}\n",
+        state.tick, state.registers[0], state.memory[0]
+    ));
     halt()
 }
 
