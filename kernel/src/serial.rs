@@ -43,6 +43,17 @@ pub fn write_byte(byte: u8) {
     }
 }
 
+pub fn read_byte() -> Option<u8> {
+    unsafe {
+        let status = input(COM1 + 5);
+        if status & 1 == 0 {
+            None
+        } else {
+            Some(input(COM1))
+        }
+    }
+}
+
 struct Writer;
 
 impl Write for Writer {
